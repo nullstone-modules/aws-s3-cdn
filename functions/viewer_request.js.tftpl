@@ -1,8 +1,10 @@
 // CloudFront Function (viewer-request) that optionally:
 //   - redirects `www.<domain>` to the apex domain (`redirect_www = true`)
+//   - answers `410 Gone` for retired paths (`gone_paths = [...]`)
 //   - maps extension-less URIs to `.html` files (`clean_urls.enabled = true`)
 // Rendered by Terraform:
 //   `redirect_www` is true when www requests are answered with a 301 to `https://${apex_domain}`.
+//   `gone_paths` is the list of exact URI paths that answer 410; the block is omitted when empty.
 //   `clean_urls` is true when `clean_urls.enabled = true`.
 //   `redirect` is true for `clean_urls.mode = "redirect"`.
 
@@ -20,6 +22,16 @@ function handler(event) {
   var host = request.headers.host ? request.headers.host.value.toLowerCase() : '';
   if (host === 'www.${apex_domain}') {
     return movedPermanently('https://${apex_domain}' + uri + buildQueryString(request.querystring));
+  }
+
+%{ endif ~}
+%{ if length(gone_paths) > 0 ~}
+  // Retired paths answer 410 Gone directly, before any clean-URL redirect or rewrite,
+  // so `/old-page` is not sent to `/old-page.html` only to 404 there.
+  // Exact match on the collapsed path; the query string is ignored.
+  var gonePaths = ${jsonencode(gone_paths)};
+  if (gonePaths.indexOf(uri) !== -1) {
+    return gone();
   }
 
 %{ endif ~}
@@ -54,6 +66,15 @@ function handler(event) {
 %{ endif ~}
 }
 
+%{ if length(gone_paths) > 0 ~}
+function gone() {
+  return {
+    statusCode: 410,
+    statusDescription: 'Gone'
+  };
+}
+
+%{ endif ~}
 function movedPermanently(location) {
   return {
     statusCode: 301,

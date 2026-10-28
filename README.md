@@ -15,6 +15,9 @@ in addition to <subdomain> DNS record for site hosted on CDN
   A CloudFront Function maps `/page` to `/page.html` and `/dir/` to `/dir/index.html`; requests that already name a file pass through.
   `mode = "redirect"` answers `/page` with an `HTTP 301` to `/page.html`, keeping `.html` canonical (use this for an existing site to avoid re-indexing).
   `mode = "rewrite"` serves `/page.html` at `/page` silently, making the extension-less URL canonical (use this for a new site, or with VitePress `cleanUrls: true`).
+- `gone_paths: list(string)` - (Default: `[]`) URI paths that no longer exist and should answer `HTTP 410 Gone`.
+  A CloudFront Function matches the request path exactly (query string ignored, case-sensitive) and answers `410` before any `clean_urls` redirect or rewrite,
+  so a retired `/docs/whats-new` is reported as gone instead of `301` to `/docs/whats-new.html` and then `404`. List each variant to retire (e.g. `/old` and `/old/`).
 
 ## Outputs
 

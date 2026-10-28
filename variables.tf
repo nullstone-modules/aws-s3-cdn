@@ -83,6 +83,24 @@ Trailing-slash paths are always rewritten, never redirected, because `/docs/` is
 EOF
 }
 
+variable "gone_paths" {
+  type    = list(string)
+  default = []
+
+  validation {
+    condition     = alltrue([for p in var.gone_paths : substr(p, 0, 1) == "/"])
+    error_message = "Each gone_paths entry must be an absolute URI path starting with \"/\" (e.g. \"/docs/whats-new\")."
+  }
+
+  description = <<EOF
+URI paths that no longer exist and should answer `HTTP 410 Gone`.
+When non-empty, a CloudFront Function answers a request whose path exactly matches an entry with a `410` before any `clean_urls` redirect or rewrite,
+so a retired `/docs/whats-new` is reported as gone instead of `301` to `/docs/whats-new.html` and then `404`.
+Matching is on the path only (query strings are ignored) and is case-sensitive; list each variant you want retired (e.g. both `/old` and `/old/`).
+Search engines drop a `410` URL from their index faster than a `404`.
+EOF
+}
+
 variable "cache_policy" {
   type        = string
   default     = "Managed-CachingOptimized"

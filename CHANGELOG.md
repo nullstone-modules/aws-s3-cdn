@@ -1,3 +1,8 @@
+# 0.13.0 (Oct 28, 2026)
+* Added `gone_paths` to answer `HTTP 410 Gone` for retired URLs via the viewer-request CloudFront Function.
+  Paths are matched exactly, before any `clean_urls` redirect or rewrite, so a removed page is reported as gone instead of `301` to its `.html` and then `404`.
+  Off by default (empty list); existing distributions are unchanged.
+
 # 0.12.3 (Oct 13, 2026)
 * Fixed an open redirect in the viewer-request CloudFront Function: a request for `//evil.example/page` was answered with
   `Location: //evil.example/page.html`, which browsers treat as a protocol-relative URL to another host (CWE-601).

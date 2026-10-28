@@ -39,15 +39,17 @@ data "aws_cloudfront_response_headers_policy" "this" {
 locals {
   // www only reaches this distribution when `enable_www` creates its alias and DNS record
   redirect_www          = var.enable_www && var.redirect_www
-  enable_viewer_request = var.clean_urls.enabled || local.redirect_www
+  gone_paths            = length(var.gone_paths) > 0
+  enable_viewer_request = var.clean_urls.enabled || local.redirect_www || local.gone_paths
   viewer_request_features = compact([
     local.redirect_www ? "redirect www to apex" : "",
+    local.gone_paths ? "answer 410 for ${length(var.gone_paths)} retired path(s)" : "",
     var.clean_urls.enabled ? "map extension-less URIs to .html (${var.clean_urls.mode})" : "",
   ])
 }
 
-// Runs on every viewer request to redirect www to the apex domain and/or map extension-less URIs to their `.html` file.
-// Only created when `redirect_www` or `clean_urls.enabled` is true; `function_association` below is empty otherwise.
+// Runs on every viewer request to redirect www to the apex domain, answer 410 for retired paths, and/or map extension-less URIs to their `.html` file.
+// Only created when `redirect_www`, `gone_paths`, or `clean_urls.enabled` is set; `function_association` below is empty otherwise.
 // The resource address and function name predate `redirect_www`; they are retained so existing functions update in place.
 resource "aws_cloudfront_function" "clean_urls" {
   count = local.enable_viewer_request ? 1 : 0
@@ -59,6 +61,7 @@ resource "aws_cloudfront_function" "clean_urls" {
   code = templatefile("${path.module}/functions/viewer_request.js.tftpl", {
     redirect_www = local.redirect_www
     apex_domain  = local.subdomain
+    gone_paths   = var.gone_paths
     clean_urls   = var.clean_urls.enabled
     redirect     = var.clean_urls.mode == "redirect"
   })
