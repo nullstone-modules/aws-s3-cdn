@@ -16,6 +16,14 @@ in addition to <subdomain> DNS record for site hosted on CDN
   `mode = "redirect"` answers `/page` with an `HTTP 301` to `/page.html`, keeping `.html` canonical (use this for an existing site to avoid re-indexing).
   `mode = "rewrite"` serves `/page.html` at `/page` silently, making the extension-less URL canonical (use this for a new site, or with VitePress `cleanUrls: true`).
 
+- `response_headers_policy: string` - (Default: `Managed-CORS-with-preflight-and-SecurityHeadersPolicy`) Name of the CloudFront response headers policy to use.
+- `content_security_policy: object` - (Default: `null`) `{ policy = string, report_only = optional(bool, false) }`. Sends `Content-Security-Policy` on every response, including `env.json`.
+  Whitespace in `policy` is collapsed, so a heredoc works. `report_only = true` sends `Content-Security-Policy-Report-Only` instead.
+  Limit: 1,783 characters. Nonces are not supported; use hashes or host allowlists.
+- `custom_response_headers: map(string)` - (Default: `{}`) Additional response headers, e.g. `Permissions-Policy`. Limit: 10 headers.
+
+Setting `content_security_policy` or `custom_response_headers` creates a response headers policy that copies `response_headers_policy` and adds these headers, so its CORS and security headers are still sent.
+
 ## Outputs
 
 - `cdn_arn: string` - CloudFront Distribution ARN

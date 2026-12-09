@@ -104,3 +104,56 @@ You can choose a custom policy or AWS-managed policy.
 All AWS-managed policies have a `Managed-` prefix.
 EOF
 }
+
+variable "content_security_policy" {
+  type = object({
+    policy      = string
+    report_only = optional(bool, false)
+  })
+  default = null
+
+  validation {
+    condition     = var.content_security_policy == null ? true : length(trimspace(replace(var.content_security_policy.policy, "/\\s+/", " "))) > 0
+    error_message = "content_security_policy.policy must not be empty."
+  }
+
+  validation {
+    condition     = var.content_security_policy == null ? true : length(trimspace(replace(var.content_security_policy.policy, "/\\s+/", " "))) <= 1783
+    error_message = "content_security_policy.policy must be 1,783 characters or fewer after whitespace is collapsed (CloudFront limit)."
+  }
+
+  description = <<EOF
+Send a `Content-Security-Policy` header on every response, including `env.json`.
+Newlines and repeated whitespace in `policy` are collapsed, so it can be written as a heredoc.
+`report_only = true` sends `Content-Security-Policy-Report-Only` instead, to try a policy without enforcing it.
+The headers from `response_headers_policy` are still sent.
+CloudFront limits the policy to 1,783 characters.
+EOF
+}
+
+variable "custom_response_headers" {
+  type    = map(string)
+  default = {}
+
+  validation {
+    condition     = alltrue([for name in keys(var.custom_response_headers) : !contains(["content-security-policy", "content-security-policy-report-only"], lower(name))])
+    error_message = "Use content_security_policy to set Content-Security-Policy or Content-Security-Policy-Report-Only."
+  }
+
+  validation {
+    condition     = length(distinct([for name in keys(var.custom_response_headers) : lower(name)])) == length(var.custom_response_headers)
+    error_message = "custom_response_headers has the same header name more than once (header names are case-insensitive)."
+  }
+
+  validation {
+    condition     = alltrue([for value in values(var.custom_response_headers) : length(value) <= 1783])
+    error_message = "Each custom_response_headers value must be 1,783 characters or fewer (CloudFront limit)."
+  }
+
+  description = <<EOF
+Additional headers to send on every response, including `env.json` (e.g. `Permissions-Policy`).
+Each header overrides the same header from the origin and from `response_headers_policy`.
+The other headers from `response_headers_policy` are still sent.
+CloudFront allows 10 custom headers per policy, including those in `response_headers_policy` and `Content-Security-Policy-Report-Only`.
+EOF
+}

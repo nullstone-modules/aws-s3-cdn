@@ -1,3 +1,9 @@
+# 0.13.0 (Dec 09, 2026)
+* Added `content_security_policy` to send a `Content-Security-Policy` header; `report_only = true` sends `Content-Security-Policy-Report-Only` instead.
+* Added `custom_response_headers` to send additional response headers (e.g. `Permissions-Policy`).
+* When either is set, the module creates a response headers policy that copies `response_headers_policy` and adds these headers.
+  Unset by default; existing distributions are unchanged.
+
 # 0.12.3 (Oct 13, 2026)
 * Fixed an open redirect in the viewer-request CloudFront Function: a request for `//evil.example/page` was answered with
   `Location: //evil.example/page.html`, which browsers treat as a protocol-relative URL to another host (CWE-601).
