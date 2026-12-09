@@ -105,7 +105,7 @@ resource "aws_cloudfront_distribution" "this" {
     target_origin_id           = local.s3_origin_id
     viewer_protocol_policy     = "redirect-to-https"
     cache_policy_id            = data.aws_cloudfront_cache_policy.this.id
-    response_headers_policy_id = data.aws_cloudfront_response_headers_policy.this.id
+    response_headers_policy_id = local.response_headers_policy_id
     compress                   = true
 
     dynamic "function_association" {
@@ -125,7 +125,7 @@ resource "aws_cloudfront_distribution" "this" {
     target_origin_id           = local.s3_env_origin_id
     viewer_protocol_policy     = "https-only"
     cache_policy_id            = data.aws_cloudfront_cache_policy.this.id
-    response_headers_policy_id = data.aws_cloudfront_response_headers_policy.this.id
+    response_headers_policy_id = local.response_headers_policy_id
     compress                   = true
   }
 
