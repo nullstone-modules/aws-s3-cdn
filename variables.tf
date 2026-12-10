@@ -124,6 +124,17 @@ variable "content_security_policy" {
 
   description = <<EOF
 Send a `Content-Security-Policy` header on every response, including `env.json`.
+
+Format:
+```
+{
+  "policy": "default-src 'self'; img-src 'self' data:; script-src 'self' https://cdn.example.com",
+  "report_only": false
+}
+```
+- `policy` (required): the header value; directives separated by `;`.
+- `report_only` (optional, default `false`)
+
 Newlines and repeated whitespace in `policy` are collapsed, so it can be written as a heredoc.
 `report_only = true` sends `Content-Security-Policy-Report-Only` instead, to try a policy without enforcing it.
 The headers from `response_headers_policy` are still sent.

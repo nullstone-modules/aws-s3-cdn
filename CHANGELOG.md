@@ -1,3 +1,9 @@
+# 0.13.1 (Dec 09, 2026)
+* Fixed `Insufficient access_control_allow_headers blocks` when `content_security_policy` or `custom_response_headers` is set
+  with an AWS-managed CORS `response_headers_policy` (including the default).
+  The copied policy now sends `Access-Control-Allow-Headers: *`, and `Access-Control-Allow-Methods: GET, HEAD` when the managed policy has no methods.
+* Documented the JSON format of `content_security_policy` in its description.
+
 # 0.13.0 (Dec 09, 2026)
 * Added `content_security_policy` to send a `Content-Security-Policy` header; `report_only = true` sends `Content-Security-Policy-Report-Only` instead.
 * Added `custom_response_headers` to send additional response headers (e.g. `Permissions-Policy`).

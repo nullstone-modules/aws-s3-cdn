@@ -46,17 +46,13 @@ resource "aws_cloudfront_response_headers_policy" "this" {
       access_control_max_age_sec       = cors_config.value.access_control_max_age_sec
       origin_override                  = cors_config.value.origin_override
 
-      dynamic "access_control_allow_headers" {
-        for_each = cors_config.value.access_control_allow_headers
-        content {
-          items = access_control_allow_headers.value.items
-        }
+      // AWS-managed policies leave allow_headers (and SimpleCORS, allow_methods) empty, which a custom policy cannot.
+      // Fall back to the closest equivalent: any header, simple methods.
+      access_control_allow_headers {
+        items = coalescelist(flatten([for h in cors_config.value.access_control_allow_headers : tolist(h.items)]), ["*"])
       }
-      dynamic "access_control_allow_methods" {
-        for_each = cors_config.value.access_control_allow_methods
-        content {
-          items = access_control_allow_methods.value.items
-        }
+      access_control_allow_methods {
+        items = coalescelist(flatten([for m in cors_config.value.access_control_allow_methods : tolist(m.items)]), ["GET", "HEAD"])
       }
       dynamic "access_control_allow_origins" {
         for_each = cors_config.value.access_control_allow_origins
