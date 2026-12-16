@@ -12,7 +12,7 @@ override_data {
     block_name = "site"
     block_ref  = "site-abc"
     env_name   = "dev"
-    tags       = {}
+    aws_tags   = { "Stack" = "primary" }
   }
 }
 
