@@ -137,6 +137,10 @@ Format:
 
 Newlines and repeated whitespace in `policy` are collapsed, so it can be written as a heredoc.
 `report_only = true` sends `Content-Security-Policy-Report-Only` instead, to try a policy without enforcing it.
+The following identifiers are supported for interpolation in `policy`:
+  {{ NULLSTONE_STACK }}
+  {{ NULLSTONE_BLOCK }}
+  {{ NULLSTONE_ENV }}
 The headers from `response_headers_policy` are still sent.
 CloudFront limits the policy to 1,783 characters.
 EOF
@@ -163,6 +167,10 @@ variable "custom_response_headers" {
 
   description = <<EOF
 Additional headers to send on every response, including `env.json` (e.g. `Permissions-Policy`).
+The following identifiers are supported for interpolation in header values:
+  {{ NULLSTONE_STACK }}
+  {{ NULLSTONE_BLOCK }}
+  {{ NULLSTONE_ENV }}
 Each header overrides the same header from the origin and from `response_headers_policy`.
 The other headers from `response_headers_policy` are still sent.
 CloudFront allows 10 custom headers per policy, including those in `response_headers_policy` and `Content-Security-Policy-Report-Only`.

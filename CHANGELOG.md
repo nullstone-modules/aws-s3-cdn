@@ -1,3 +1,6 @@
+# 0.13.2 (Dec 16, 2026)
+* Added interpolation of `{{ NULLSTONE_STACK }}`, `{{ NULLSTONE_BLOCK }}`, and `{{ NULLSTONE_ENV }}` in `content_security_policy.policy` and `custom_response_headers` values.
+
 # 0.13.1 (Dec 09, 2026)
 * Fixed `Insufficient access_control_allow_headers blocks` when `content_security_policy` or `custom_response_headers` is set
   with an AWS-managed CORS `response_headers_policy` (including the default).

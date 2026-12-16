@@ -1,9 +1,22 @@
 locals {
+  // ns_env_variables is not used here: header names (e.g. `Permissions-Policy`) are not valid env variable keys
+  interpolated_headers = {
+    for group, headers in {
+      custom = var.custom_response_headers
+      csp    = { policy = try(var.content_security_policy.policy, "") }
+      } : group => {
+      for name, value in headers : name => replace(replace(replace(value,
+        "/\\{\\{\\s*NULLSTONE_STACK\\s*\\}\\}/", local.stack_name),
+        "/\\{\\{\\s*NULLSTONE_BLOCK\\s*\\}\\}/", local.block_name),
+      "/\\{\\{\\s*NULLSTONE_ENV\\s*\\}\\}/", local.env_name)
+    }
+  }
+
   base_headers  = data.aws_cloudfront_response_headers_policy.this
   base_security = try(local.base_headers.security_headers_config[0], null)
 
   // Collapse whitespace so `policy` can be written as a heredoc
-  csp             = var.content_security_policy == null ? null : trimspace(replace(var.content_security_policy.policy, "/\\s+/", " "))
+  csp             = var.content_security_policy == null ? null : trimspace(replace(local.interpolated_headers.csp.policy, "/\\s+/", " "))
   csp_enforced    = local.csp != null && !try(var.content_security_policy.report_only, false)
   csp_report_only = local.csp != null && try(var.content_security_policy.report_only, false)
 
@@ -19,7 +32,7 @@ locals {
   }
   input_custom_headers = {
     for name, value in merge(
-      var.custom_response_headers,
+      local.interpolated_headers.custom,
       local.csp_report_only ? { "Content-Security-Policy-Report-Only" = local.csp } : {},
     ) : lower(name) => { header = name, value = value, override = true }
   }
