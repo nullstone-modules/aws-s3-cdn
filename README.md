@@ -22,6 +22,8 @@ in addition to <subdomain> DNS record for site hosted on CDN
   Limit: 1,783 characters. Nonces are not supported; use hashes or host allowlists.
 - `custom_response_headers: map(string)` - (Default: `{}`) Additional response headers, e.g. `Permissions-Policy`. Limit: 10 headers.
 
+`content_security_policy.policy` and `custom_response_headers` values support interpolation of `{{ NULLSTONE_STACK }}`, `{{ NULLSTONE_BLOCK }}`, and `{{ NULLSTONE_ENV }}`.
+
 Setting `content_security_policy` or `custom_response_headers` creates a response headers policy that copies `response_headers_policy` and adds these headers, so its CORS and security headers are still sent.
 
 ## Outputs
