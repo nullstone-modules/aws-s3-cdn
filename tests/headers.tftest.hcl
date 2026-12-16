@@ -1,22 +1,33 @@
 # Run: tofu test
 
-mock_provider "ns" {
-  mock_data "ns_workspace" {
-    defaults = {
-      stack_name = "primary"
-      block_name = "site"
-      block_ref  = "site-abc"
-      env_name   = "dev"
-      tags       = {}
-    }
+// The real ns provider is used so that ns_env_variables interpolates; only the data sources that call Nullstone are overridden.
+provider "ns" {
+  organization = "test"
+}
+
+override_data {
+  target = data.ns_workspace.this
+  values = {
+    stack_name = "primary"
+    block_name = "site"
+    block_ref  = "site-abc"
+    env_name   = "dev"
+    tags       = {}
   }
-  mock_data "ns_connection" {
-    defaults = {
-      outputs = {
-        zone_id         = "Z123"
-        fqdn            = "site.example.com."
-        certificate_arn = "arn:aws:acm:us-east-1:123456789012:certificate/abc"
-      }
+}
+
+override_data {
+  target = data.ns_app_env.this
+  values = { version = "1.0.0" }
+}
+
+override_data {
+  target = data.ns_connection.subdomain
+  values = {
+    outputs = {
+      zone_id         = "Z123"
+      fqdn            = "site.example.com."
+      certificate_arn = "arn:aws:acm:us-east-1:123456789012:certificate/abc"
     }
   }
 }
